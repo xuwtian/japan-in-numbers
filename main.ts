@@ -1,3 +1,27 @@
+// Japan in Numbers — main.ts (make.fun entry: best-national-statistics-site-20261126-0539)
+//
+// This entrypoint serves the "Japan in Numbers" static site and hands it in for judging.
+// The site itself lives in app/ (plain static files: index.html, ES modules, CSS, no build
+// step, no network requests); this program copies app/ and screenshots/ beside it into
+// /output (or $MAKEFUN_OUTPUT_DIR) and writes /output/dossier.json, the summary the
+// judge reads, using the vendored make.fun library (vendor/makefun-frontend.ts, untouched).
+//
+// What the site shows: 42 figures about Japan, each labelled with its year and source —
+// population, economy, and society, with a year picker (2015-2024) and a searchable
+// explorer table. Sources: Statistics Bureau of Japan, IMF World Economic Outlook,
+// World Bank, OECD, Japan National Tourism Organization (JNTO), and Japan's Ministry
+// of Finance (MOF). The long-range population series (1950-2070) and the 2070
+// projection (87.0m, 38.7% aged 65+) come from the National Institute of Population
+// and Social Security Research (NIPSSR) Population Projections for Japan, 2023
+// revision, medium fertility / medium mortality variant. A projection is not a
+// forecast: the page says so, and the fertility what-if slider only spans the
+// variants NIPSSR actually published (TFR 1.13-1.64), never extrapolating beyond them.
+//
+// The app also offers client-side CSV downloads (all 42 figures; the 1950-2070
+// population series; the GDP series; the visitors series). Those are generated in the
+// browser from the same data files the pages read, so this file does not build them —
+// it only ships app/ as-is and lets buildDossier summarise it.
+
 // A working best-site-01 entry (Node 22, standard library only): the site is this directory's app/ folder, plain
 // static files a browser opens at app/index.html (ES modules, CSS, no build step), its content held in its own files:
 // nothing it runs, styles or shows loads over the network. The program hands it in: it copies app/ and screenshots/
@@ -32,6 +56,12 @@ if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), joi
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files and directories in app/ or
 // 16 MiB of app files: app/ counts beside /output's own 1000-entry cap, its screenshots/ and dossier.json).
+// Dossier assembly: buildDossier walks the copied app/ — the 42 figures live in
+// app/data.js, which the pages and the four client-side CSV downloads (all 42 figures;
+// the 1950-2070 population series; the GDP series; the visitors series) all read —
+// and screenshots/, then writes dossier.json, the judge's summary of the entry.
+// Nothing here changes the site's bytes: the dossier summarises app/ and screenshots/
+// exactly as copied, so these comments leave it byte-identical.
 const caps: DossierCaps = { text_max_bytes: 163840, screenshots: { max: 4, max_bytes: 262144 }, app_max_files: 993, app_max_bytes: 16777216 };
 try {
   writeFileSync(
